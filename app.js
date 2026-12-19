@@ -293,7 +293,7 @@
   function saveCustomTemplates() {
     try {
       localStorage.setItem(CUSTOM_TPL_KEY, JSON.stringify(customTemplates));
-    } catch {}
+    } catch { }
   }
 
   const CORE_SHEETS = new Set(["summary", "rat", "luc", "od"]);
@@ -709,72 +709,72 @@
     }
 
     function shareSummaryText() {
-    const ratTotal = state.data.rat.length;
-    const ratApp = state.data.rat.filter((r) => String(r["Approved/Rejected"] || "").toUpperCase() === "APPROVED").length;
-    const ratRej = state.data.rat.filter((r) => String(r["Approved/Rejected"] || "").toUpperCase() === "REJECTED").length;
-    const lucTotal = state.data.luc.length;
-    const lucMis = state.data.luc.filter((r) => String(r["Match-Mismatch"] || "").toUpperCase() === "MISMATCH").length;
-    const odTotal = state.data.od.length;
+      const ratTotal = state.data.rat.length;
+      const ratApp = state.data.rat.filter((r) => String(r["Approved/Rejected"] || "").toUpperCase() === "APPROVED").length;
+      const ratRej = state.data.rat.filter((r) => String(r["Approved/Rejected"] || "").toUpperCase() === "REJECTED").length;
+      const lucTotal = state.data.luc.length;
+      const lucMis = state.data.luc.filter((r) => String(r["Match-Mismatch"] || "").toUpperCase() === "MISMATCH").length;
+      const odTotal = state.data.od.length;
 
-    const lines = [
-      "Belstar Weekly Report Summary",
-      `Officer: ${state.defaults.officer || "-"} (${state.defaults.empid || "-"})`,
-      `RAT: ${ratTotal} (Approved: ${ratApp}, Rejected: ${ratRej})`,
-      `LUC: ${lucTotal} (Mismatch: ${lucMis})`,
-      `OD Visits: ${odTotal}`
-    ];
-    const text = lines.join("\n");
+      const lines = [
+        "Belstar Weekly Report Summary",
+        `Officer: ${state.defaults.officer || "-"} (${state.defaults.empid || "-"})`,
+        `RAT: ${ratTotal} (Approved: ${ratApp}, Rejected: ${ratRej})`,
+        `LUC: ${lucTotal} (Mismatch: ${lucMis})`,
+        `OD Visits: ${odTotal}`
+      ];
+      const text = lines.join("\n");
 
-    const fallbackCopy = () => {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      let copied = false;
-      try {
-        copied = document.execCommand("copy");
-      } catch {}
-      document.body.removeChild(ta);
-      if (copied) {
-        showToast("Summary copied to clipboard!");
+      const fallbackCopy = () => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let copied = false;
+        try {
+          copied = document.execCommand("copy");
+        } catch { }
+        document.body.removeChild(ta);
+        if (copied) {
+          showToast("Summary copied to clipboard!");
+        } else {
+          window.prompt("Copy this summary:", text);
+        }
+      };
+
+      if (navigator.share) {
+        navigator.share({ title: "Belstar Weekly Report Summary", text }).catch(() => fallbackCopy());
+      } else if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast("Summary copied to clipboard!"))
+          .catch(() => fallbackCopy());
       } else {
-        window.prompt("Copy this summary:", text);
+        fallbackCopy();
       }
-    };
-
-    if (navigator.share) {
-      navigator.share({ title: "Belstar Weekly Report Summary", text }).catch(() => fallbackCopy());
-    } else if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text)
-        .then(() => showToast("Summary copied to clipboard!"))
-        .catch(() => fallbackCopy());
-    } else {
-      fallbackCopy();
     }
-  }
 
-  if (dateFilterEl) {
-    dateFilterEl.addEventListener("change", () => {
-      dateFilter = dateFilterEl.value;
-      renderTable();
-    });
-  }
+    if (dateFilterEl) {
+      dateFilterEl.addEventListener("change", () => {
+        dateFilter = dateFilterEl.value;
+        renderTable();
+      });
+    }
 
-  const scrollTopBtnEl = document.getElementById("btn-scroll-top");
-  if (scrollTopBtnEl) {
-    window.addEventListener("scroll", () => {
-      scrollTopBtnEl.classList.toggle("hidden", window.scrollY < 260);
-    }, { passive: true });
-    scrollTopBtnEl.addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  }
+    const scrollTopBtnEl = document.getElementById("btn-scroll-top");
+    if (scrollTopBtnEl) {
+      window.addEventListener("scroll", () => {
+        scrollTopBtnEl.classList.toggle("hidden", window.scrollY < 260);
+      }, { passive: true });
+      scrollTopBtnEl.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
 
-  if (sortSelectEl) {
+    if (sortSelectEl) {
       sortSelectEl.classList.toggle("hidden", !showBranchChips);
       sortSelectEl.value = sortMode;
     }
@@ -1438,7 +1438,7 @@
       let copied = false;
       try {
         copied = document.execCommand("copy");
-      } catch {}
+      } catch { }
       document.body.removeChild(ta);
       if (copied) {
         showToast("Summary copied to clipboard!");
