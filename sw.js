@@ -1,4 +1,4 @@
-const CACHE_NAME = "belstar-report-v10";
+const CACHE_NAME = "belstar-report-v11";
 const ASSETS = [
   "./",
   "./index.html",

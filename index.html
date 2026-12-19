@@ -197,6 +197,10 @@
           <label for="def-empid">Employee ID</label>
           <input type="text" id="def-empid" placeholder="e.g. E036381" />
         </div>
+        <div class="field span-full">
+          <label for="def-branches">Branches (comma-separated)</label>
+          <input type="text" id="def-branches" placeholder="e.g. SIRKALI, KOLLIDAM" />
+        </div>
       </form>
       <div class="modal-footer">
         <button type="button" id="btn-save-defaults" class="btn btn-primary">Save Defaults</button>
@@ -211,7 +215,7 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=21"></script>
+  <script src="app.js?v=26"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {

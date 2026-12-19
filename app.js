@@ -252,9 +252,19 @@
     zone: "CHIDAMBARAM",
     region: "CHIDAMBARAM",
     branch: "SIRKALI",
+    branches: "SIRKALI, KOLLIDAM",
     officer: "SELVAKUMAR",
     empid: "E036381"
   };
+
+  function getBranchesList() {
+    const raw = (state && state.defaults && state.defaults.branches) || DEFAULT_PROFILE.branches;
+    const list = String(raw)
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    return list.length > 0 ? list : BRANCHES;
+  }
 
   // App state
   let state = loadState();
@@ -534,7 +544,10 @@
         emptyOpt.value = "";
         emptyOpt.textContent = "-- Select --";
         input.appendChild(emptyOpt);
-        (col.options || []).forEach((optVal) => {
+        const opts = (col.key === "Branch" || col.key === "Branch Name")
+          ? getBranchesList()
+          : (col.options || []);
+        opts.forEach((optVal) => {
           const opt = document.createElement("option");
           opt.value = optVal;
           opt.textContent = optVal;
@@ -1160,7 +1173,8 @@
       XLSX.utils.book_append_sheet(wb, ws, sheet.excelName);
     });
 
-    XLSX.writeFile(wb, "Selvakumar_RiskOfficer_Weekly_Report_Submission.xlsx");
+    const officerSlug = String(state.defaults.officer || "Officer").trim().replace(/\s+/g, "_") || "Officer";
+    XLSX.writeFile(wb, `${officerSlug}_RiskOfficer_Weekly_Report_Submission.xlsx`);
     showToast("Excel workbook exported successfully!");
   }
 
@@ -1269,6 +1283,8 @@
     document.getElementById("def-branch").value = state.defaults.branch || "";
     document.getElementById("def-officer").value = state.defaults.officer || "";
     document.getElementById("def-empid").value = state.defaults.empid || "";
+    const defBranchesEl = document.getElementById("def-branches");
+    if (defBranchesEl) defBranchesEl.value = state.defaults.branches || DEFAULT_PROFILE.branches;
     defaultsModalEl.classList.remove("hidden");
   }
 
@@ -1627,7 +1643,8 @@
       region: document.getElementById("def-region").value.trim(),
       branch: document.getElementById("def-branch").value.trim(),
       officer: document.getElementById("def-officer").value.trim(),
-      empid: document.getElementById("def-empid").value.trim()
+      empid: document.getElementById("def-empid").value.trim(),
+      branches: (document.getElementById("def-branches")?.value || "").trim() || DEFAULT_PROFILE.branches
     };
     saveState();
     closeDefaultsModal();
