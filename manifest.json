@@ -1,0 +1,24 @@
+{
+  "name": "Belstar Weekly Report Generator",
+  "short_name": "Belstar Report",
+  "description": "Fill all 10 Belstar Risk Officer weekly report sheets and export styled Excel (.xlsx) files.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#002060",
+  "theme_color": "#002060",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "belstar-emblem.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "belstar-emblem.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

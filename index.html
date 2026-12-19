@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#002060" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Belstar Report" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="belstar-emblem.png" />
+  <link rel="apple-touch-icon" href="belstar-emblem.png" />
+  <title>Belstar Weekly Report Generator</title>
+  <link rel="stylesheet" href="styles.css?v=25" />
+  <!-- xlsx-js-style for reading and exporting styled .xlsx files (sky blue headers, filters, etc.) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+</head>
+<body>
+  <!-- Unique Belstar Loading Screen -->
+  <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+    <div class="loader-card">
+      <div class="loader-emblem">
+        <div class="loader-ring"></div>
+        <img src="belstar-emblem.png" alt="Belstar Emblem" class="loader-logo-img" />
+      </div>
+      <h2 class="loader-title">Belstar Weekly Report Generator</h2>
+      <p id="loading-text" class="loader-subtitle">Preparing your workspace...</p>
+      <div class="loader-bar"><span></span></div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-logo-wrap">
+          <img src="belstar-logo.jpg" alt="Belstar Microfinance Limited" class="brand-logo-img" />
+        </div>
+        <div>
+          <h1>Belstar Weekly Report Generator</h1>
+          <p class="subtitle">Fill all 10 sheets in a clean UI &amp; export directly to Excel (.xlsx)</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="btn btn-secondary file-label" title="Import an existing Excel workbook to edit">
+          Import .xlsx
+          <input type="file" id="input-import" accept=".xlsx,.xls" hidden />
+        </label>
+        <button id="btn-new-week" class="btn btn-secondary" title="Clear Summary, RAT, LUC, and OD for a new week while keeping other sheets">
+          New Week
+        </button>
+        <button id="btn-clear-all" class="btn btn-danger-outline" title="Clear all saved data">
+          Reset All
+        </button>
+        <button id="btn-export" class="btn btn-primary">
+          Export Excel (.xlsx)
+        </button>
+        <div class="topbar-profile-wrap">
+          <button type="button" id="btn-profile-toggle" class="profile-icon-btn" title="Profile & Settings" aria-expanded="false" aria-controls="profile-menu" aria-label="Profile">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path>
+            </svg>
+          </button>
+          <div id="profile-menu" class="profile-menu topbar-profile-menu hidden" role="menu">
+            <button type="button" id="btn-defaults" class="profile-menu-item" role="menuitem">Officer Details</button>
+            <button type="button" id="btn-backup" class="profile-menu-item" role="menuitem">Backup Draft</button>
+            <label class="profile-menu-item file-label" role="menuitem">
+              Restore Draft
+              <input type="file" id="input-restore" accept=".json" hidden />
+            </label>
+            <button type="button" id="btn-theme" class="profile-menu-item" role="menuitem">Dark Mode</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="workspace">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <span>Workbook Sheets (10)</span>
+        </div>
+        <nav id="sheet-nav" class="sheet-nav" aria-label="Workbook sheets"></nav>
+
+        <div class="sidebar-footer">
+          <div class="save-indicator">
+            <span class="dot"></span>
+            <span id="save-status">Auto-saved locally</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Active Sheet View -->
+      <main class="main-panel">
+        <div class="sheet-header">
+          <div>
+            <h2 id="active-sheet-title">RO's Weekly Summary</h2>
+            <p id="active-sheet-desc" class="sheet-desc"></p>
+          </div>
+          <div class="sheet-header-actions" id="sheet-header-actions"></div>
+        </div>
+
+        <!-- Weekly Stats Bar (shown on RO's Weekly Summary only) -->
+        <section id="kpi-strip" class="kpi-strip hidden" aria-label="Weekly summary highlights"></section>
+
+        <!-- Add / Edit Form Card -->
+        <section class="card form-card">
+          <div class="card-header">
+            <h3 id="form-title">Add New Entry</h3>
+            <div class="form-header-actions">
+              <button type="button" id="btn-apply-defaults" class="btn btn-ghost btn-sm">Fill Defaults</button>
+              <button type="button" id="btn-cancel-edit" class="btn btn-ghost btn-sm hidden">Cancel Edit</button>
+            </div>
+          </div>
+          <form id="entry-form" autocomplete="off">
+            <div id="form-fields" class="form-grid"></div>
+            <div class="form-footer">
+              <button type="submit" id="btn-submit" class="btn btn-primary">Add Row</button>
+              <button type="button" id="btn-clear-form" class="btn btn-secondary">Clear Form</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Data Table Card -->
+        <section class="card table-card">
+          <div class="card-header table-toolbar">
+            <div class="table-title-group">
+              <h3>Entries <span id="row-count-badge" class="badge">0</span></h3>
+              <div id="branch-chips" class="branch-chips hidden" role="group" aria-label="Filter by branch">
+                <button type="button" class="chip active" data-branch="ALL">ALL</button>
+                <button type="button" class="chip" data-branch="SIRKALI">SIRKALI</button>
+                <button type="button" class="chip" data-branch="KOLLIDAM">KOLLIDAM</button>
+                <select id="date-filter" class="sort-select" aria-label="Filter by date">
+                  <option value="ALL">All Dates</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-controls">
+              <select id="sort-select" class="sort-select hidden" aria-label="Sort rows">
+                <option value="default">Sort: Default</option>
+                <option value="date-desc">Date: Newest</option>
+                <option value="date-asc">Date: Oldest</option>
+                <option value="branch">Branch: A–Z</option>
+              </select>
+              <input type="search" id="search-input" class="search-input" placeholder="Search rows..." />
+              <button type="button" id="btn-delete-sheet" class="btn btn-danger-outline btn-sm">Clear Sheet</button>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table id="data-table">
+              <thead id="table-head"></thead>
+              <tbody id="table-body"></tbody>
+              <tfoot id="table-foot"></tfoot>
+            </table>
+          </div>
+          <div id="empty-state" class="empty-state hidden">
+            <p>No entries yet for this sheet. Use the form above to add your first row.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Officer Defaults Modal -->
+  <div id="defaults-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="defaults-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="defaults-modal-title">Officer &amp; Branch Defaults</h3>
+        <button type="button" id="btn-close-modal" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-desc">These values will auto-fill when you add new entries across all sheets.</p>
+      <form id="defaults-form" class="form-grid">
+        <div class="field">
+          <label for="def-state">State</label>
+          <input type="text" id="def-state" placeholder="e.g. TAMILNADU" />
+        </div>
+        <div class="field">
+          <label for="def-zone">Zone</label>
+          <input type="text" id="def-zone" placeholder="e.g. CHIDAMBARAM" />
+        </div>
+        <div class="field">
+          <label for="def-region">Region</label>
+          <input type="text" id="def-region" placeholder="e.g. CHIDAMBARAM" />
+        </div>
+        <div class="field">
+          <label for="def-branch">Branch</label>
+          <input type="text" id="def-branch" placeholder="e.g. SIRKALI" />
+        </div>
+        <div class="field">
+          <label for="def-officer">Risk Officer Name</label>
+          <input type="text" id="def-officer" placeholder="e.g. SELVAKUMAR" />
+        </div>
+        <div class="field">
+          <label for="def-empid">Employee ID</label>
+          <input type="text" id="def-empid" placeholder="e.g. E036381" />
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" id="btn-save-defaults" class="btn btn-primary">Save Defaults</button>
+        <button type="button" id="btn-cancel-defaults" class="btn btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Scroll-to-Top Button -->
+  <button type="button" id="btn-scroll-top" class="scroll-top-btn hidden" aria-label="Scroll to top" title="Back to top">↑</button>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=21"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
